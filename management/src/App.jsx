@@ -12,6 +12,7 @@ import {
 
 import Planning from './modules/Planning'
 import Problem from './modules/Problem'
+import CloudAnalysis from './modules/CloudAnalysis'
 import './App.css'
 
 const modules = [
@@ -31,6 +32,7 @@ const initialProject = {
   projectName: 'p2c1-07',
   milestones: [],
   problem: {},
+  cloud: {},
   tasks: [
     {
       id: 'T01',
@@ -262,7 +264,14 @@ function App() {
   />
 )}
 
-{!['Resumen', 'Planificación', 'Problemática'].includes(active) && (
+{active === 'Análisis Cloud' && (
+  <CloudAnalysis
+    project={project}
+    setProject={setProject}
+  />
+)}
+
+{!['Resumen', 'Planificación', 'Problemática', 'Análisis Cloud'].includes(active) && (
           <section className="panel empty">
             <FileText size={42} />
             <h2>{active}</h2>
