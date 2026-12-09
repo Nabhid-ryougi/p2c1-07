@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import Planning from './modules/Planning'
+import Problem from './modules/Problem'
 import './App.css'
 
 const modules = [
@@ -29,6 +30,7 @@ const initialProject = {
   listNumber: '07',
   projectName: 'p2c1-07',
   milestones: [],
+  problem: {},
   tasks: [
     {
       id: 'T01',
@@ -253,7 +255,14 @@ function App() {
           />
         )}
 
-        {!['Resumen', 'Planificación'].includes(active) && (
+        {active === 'Problemática' && (
+  <Problem
+    project={project}
+    setProject={setProject}
+  />
+)}
+
+{!['Resumen', 'Planificación', 'Problemática'].includes(active) && (
           <section className="panel empty">
             <FileText size={42} />
             <h2>{active}</h2>
