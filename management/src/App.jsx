@@ -13,6 +13,7 @@ import {
 import Planning from './modules/Planning'
 import Problem from './modules/Problem'
 import CloudAnalysis from './modules/CloudAnalysis'
+import NistControls from './modules/NistControls'
 import './App.css'
 
 const modules = [
@@ -33,6 +34,7 @@ const initialProject = {
   milestones: [],
   problem: {},
   cloud: {},
+  controls: [],
   tasks: [
     {
       id: 'T01',
@@ -198,7 +200,15 @@ function App() {
                 ['Avance de tareas', `${progress}%`],
                 ['Tareas totales', tasks.length],
                 ['En progreso', progressTasks],
-                ['Completadas', completed]
+                ['Completadas', completed],
+['Controles NIST', (project.controls || []).length],
+['Controles implementados', (project.controls || []).filter(
+  c => ['Implementado', 'Validado'].includes(c.status)
+).length],
+['Controles validados', (project.controls || []).filter(
+  c => c.status === 'Validado'
+).length],
+['Hitos registrados', milestones.length]
               ].map(([label, value]) => (
                 <article className="stat" key={label}>
                   <span>{label}</span>
@@ -271,7 +281,14 @@ function App() {
   />
 )}
 
-{!['Resumen', 'Planificación', 'Problemática', 'Análisis Cloud'].includes(active) && (
+{active === 'Controles NIST' && (
+  <NistControls
+    project={project}
+    setProject={setProject}
+  />
+)}
+
+{!['Resumen', 'Planificación', 'Problemática', 'Análisis Cloud', 'Controles NIST'].includes(active) && (
           <section className="panel empty">
             <FileText size={42} />
             <h2>{active}</h2>
