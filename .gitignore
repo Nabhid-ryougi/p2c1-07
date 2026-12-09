@@ -1,0 +1,16 @@
+﻿node_modules/
+dist/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.ppk
+*.tfstate
+*.tfstate.*
+.aws/
+.ssh/
+secrets/
+*.log
+.vscode/
+.DS_Store
