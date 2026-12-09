@@ -7,10 +7,10 @@ import {
   ShieldCheck,
   Server,
   ListChecks,
-  FileText,
-  Plus,
-  Trash2
+  FileText
 } from 'lucide-react'
+
+import Planning from './modules/Planning'
 import './App.css'
 
 const modules = [
@@ -24,53 +24,98 @@ const modules = [
   { name: 'Documento PDF', icon: FileText }
 ]
 
-const initialTasks = [
-  {
-    id: 'T01',
-    title: 'Preparar entorno de desarrollo',
-    role: 'Desarrollo',
-    status: 'Completada'
-  },
-  {
-    id: 'T02',
-    title: 'Construir sistema de gestión',
-    role: 'Desarrollo',
-    status: 'En progreso'
-  },
-  {
-    id: 'T03',
-    title: 'Configurar infraestructura AWS',
-    role: 'Administración',
-    status: 'Pendiente'
-  },
-  {
-    id: 'T04',
-    title: 'Realizar pruebas de seguridad',
-    role: 'Auditoría',
-    status: 'Pendiente'
+const initialProject = {
+  version: 1,
+  listNumber: '07',
+  projectName: 'p2c1-07',
+  milestones: [],
+  tasks: [
+    {
+      id: 'T01',
+      title: 'Preparar entorno de desarrollo',
+      role: 'Desarrollo',
+      status: 'Completada'
+    },
+    {
+      id: 'T02',
+      title: 'Construir sistema de gestión',
+      role: 'Desarrollo',
+      status: 'En progreso'
+    },
+    {
+      id: 'T03',
+      title: 'Configurar infraestructura AWS',
+      role: 'Administración',
+      status: 'Pendiente'
+    },
+    {
+      id: 'T04',
+      title: 'Realizar pruebas de seguridad',
+      role: 'Auditoría',
+      status: 'Pendiente'
+    }
+  ]
+}
+
+function loadProject() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem('p2c1-07-project')
+    )
+
+    if (saved && Array.isArray(saved.tasks)) {
+      return { ...initialProject, ...saved }
+    }
+
+    const oldTasks = JSON.parse(
+      localStorage.getItem('p2c1-07-tasks')
+    )
+
+    if (Array.isArray(oldTasks)) {
+      return {
+        ...initialProject,
+        tasks: oldTasks
+      }
+    }
+  } catch {
+    return initialProject
   }
-]
+
+  return initialProject
+}
 
 function App() {
   const [active, setActive] = useState('Resumen')
-  const [tasks, setTasks] = useState(() => {
-    try {
-      const saved = localStorage.getItem('p2c1-07-tasks')
-      return saved ? JSON.parse(saved) : initialTasks
-    } catch {
-      return initialTasks
-    }
-  })
+  const [project, setProject] = useState(loadProject)
 
-  const [taskName, setTaskName] = useState('')
-  const [role, setRole] = useState('Desarrollo')
+  const { tasks, milestones } = project
 
   useEffect(() => {
     localStorage.setItem(
-      'p2c1-07-tasks',
-      JSON.stringify(tasks)
+      'p2c1-07-project',
+      JSON.stringify(project)
     )
-  }, [tasks])
+  }, [project])
+
+  function setTasks(update) {
+    setProject(previous => ({
+      ...previous,
+      tasks:
+        typeof update === 'function'
+          ? update(previous.tasks)
+          : update
+    }))
+  }
+
+  function setMilestones(update) {
+    setProject(previous => ({
+      ...previous,
+      milestones:
+        typeof update === 'function'
+          ? update(previous.milestones)
+          : update
+    }))
+  }
 
   const completed = tasks.filter(
     task => task.status === 'Completada'
@@ -87,38 +132,6 @@ function App() {
   const progress = tasks.length
     ? Math.round(completed / tasks.length * 100)
     : 0
-
-  function addTask(event) {
-    event.preventDefault()
-
-    if (!taskName.trim()) return
-
-    setTasks(previous => [
-      ...previous,
-      {
-        id: crypto.randomUUID(),
-        title: taskName.trim(),
-        role,
-        status: 'Pendiente'
-      }
-    ])
-
-    setTaskName('')
-  }
-
-  function updateStatus(id, status) {
-    setTasks(previous =>
-      previous.map(task =>
-        task.id === id ? { ...task, status } : task
-      )
-    )
-  }
-
-  function deleteTask(id) {
-    setTasks(previous =>
-      previous.filter(task => task.id !== id)
-    )
-  }
 
   return (
     <div className="app">
@@ -137,7 +150,9 @@ function App() {
           {modules.map(({ name, icon: Icon }) => (
             <button
               key={name}
-              className={active === name ? 'nav active' : 'nav'}
+              className={
+                active === name ? 'nav active' : 'nav'
+              }
               onClick={() => setActive(name)}
             >
               <Icon size={19} />
@@ -156,10 +171,19 @@ function App() {
       <main className="main">
         <header className="header">
           <div>
-            <small>PROYECTO INTEGRADOR / {active.toUpperCase()}</small>
-            <h1>{active === 'Resumen' ? 'Panel de control' : active}</h1>
+            <small>
+              PROYECTO INTEGRADOR / {active.toUpperCase()}
+            </small>
+
+            <h1>
+              {active === 'Resumen'
+                ? 'Panel de control'
+                : active}
+            </h1>
+
             <p>Seguridad en infraestructura Cloud y Redes</p>
           </div>
+
           <span className="project-id">LISTA 07</span>
         </header>
 
@@ -181,25 +205,37 @@ function App() {
 
             <section className="panel">
               <h2>Avance del proyecto</h2>
+
               <div className="progress-track">
                 <div
                   className="progress-fill"
                   style={{ width: `${progress}%` }}
                 />
               </div>
-              <p>{completed} de {tasks.length} tareas completadas</p>
+
+              <p>
+                {completed} de {tasks.length} tareas completadas
+              </p>
             </section>
 
             <section className="panel">
               <h2>Estado de la planificación</h2>
+
+              <div className="status-line">
+                <span>Hitos registrados</span>
+                <strong>{milestones.length}</strong>
+              </div>
+
               <div className="status-line">
                 <span>Pendientes</span>
                 <strong>{pending}</strong>
               </div>
+
               <div className="status-line">
                 <span>En progreso</span>
                 <strong>{progressTasks}</strong>
               </div>
+
               <div className="status-line">
                 <span>Completadas</span>
                 <strong>{completed}</strong>
@@ -209,76 +245,12 @@ function App() {
         )}
 
         {active === 'Planificación' && (
-          <section className="panel">
-            <h2>Gestión de tareas</h2>
-
-            <form className="task-form" onSubmit={addTask}>
-              <input
-                aria-label="Nombre de tarea"
-                placeholder="Nombre de la nueva tarea"
-                value={taskName}
-                onChange={event => setTaskName(event.target.value)}
-                required
-              />
-
-              <select
-                aria-label="Rol responsable"
-                value={role}
-                onChange={event => setRole(event.target.value)}
-              >
-                <option>Administración</option>
-                <option>Desarrollo</option>
-                <option>Auditoría</option>
-              </select>
-
-              <button className="primary" type="submit">
-                <Plus size={18} /> Agregar
-              </button>
-            </form>
-
-            <div className="table-container">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Tarea</th>
-                    <th>Responsable</th>
-                    <th>Estado</th>
-                    <th>Acciones</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {tasks.map(task => (
-                    <tr key={task.id}>
-                      <td>{task.title}</td>
-                      <td>{task.role}</td>
-                      <td>
-                        <select
-                          aria-label={`Estado de ${task.title}`}
-                          value={task.status}
-                          onChange={event =>
-                            updateStatus(task.id, event.target.value)
-                          }
-                        >
-                          <option>Pendiente</option>
-                          <option>En progreso</option>
-                          <option>Completada</option>
-                        </select>
-                      </td>
-                      <td>
-                        <button
-                          className="delete"
-                          aria-label={`Eliminar ${task.title}`}
-                          onClick={() => deleteTask(task.id)}
-                        >
-                          <Trash2 size={17} />
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <Planning
+            tasks={tasks}
+            setTasks={setTasks}
+            milestones={milestones}
+            setMilestones={setMilestones}
+          />
         )}
 
         {!['Resumen', 'Planificación'].includes(active) && (

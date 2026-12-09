@@ -295,3 +295,80 @@ th {
     font-size: 24px;
   }
 }
+
+/* Modulo de planificacion */
+
+.planning-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.planning-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+
+.planning-form input,
+.planning-form select {
+  width: 100%;
+  min-width: 0;
+}
+
+.planning-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 12px;
+  padding-top: 8px;
+}
+
+.secondary {
+  background: #334155;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  padding: 10px 16px;
+}
+
+.secondary:hover {
+  background: #475569;
+}
+
+.edit {
+  background: transparent;
+  color: #60a5fa;
+  border: none;
+  padding: 10px;
+  border-radius: 6px;
+}
+
+.edit:hover {
+  background: #1d3558;
+}
+
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.table-container td {
+  min-width: 100px;
+}
+
+.table-container td:first-child {
+  min-width: 180px;
+}
+
+input[type="date"] {
+  color-scheme: dark;
+}
+
+@media (max-width: 700px) {
+  .planning-form {
+    grid-template-columns: 1fr;
+  }
+}
