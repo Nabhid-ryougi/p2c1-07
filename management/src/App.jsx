@@ -14,6 +14,8 @@ import Planning from './modules/Planning'
 import Problem from './modules/Problem'
 import CloudAnalysis from './modules/CloudAnalysis'
 import NistControls from './modules/NistControls'
+import Implementation from './modules/Implementation'
+import Validation from './modules/Validation'
 import './App.css'
 
 const modules = [
@@ -35,6 +37,12 @@ const initialProject = {
   problem: {},
   cloud: {},
   controls: [],
+  architecture: {},
+implementation: [],
+tests: [],
+findings: [],
+risks: [],
+evaluation: {},
   tasks: [
     {
       id: 'T01',
@@ -96,12 +104,22 @@ function App() {
 
   const { tasks, milestones } = project
 
-  useEffect(() => {
+ useEffect(() => {
+  try {
     localStorage.setItem(
       'p2c1-07-project',
       JSON.stringify(project)
     )
-  }, [project])
+  } catch (error) {
+    console.error(error)
+
+    alert(
+      'No se pudo guardar el proyecto en el navegador. ' +
+      'Puede que el almacenamiento esté lleno. ' +
+      'No cierres ni recargues la página sin respaldar los datos.'
+    )
+  }
+}, [project])
 
   function setTasks(update) {
     setProject(previous => ({
@@ -208,7 +226,20 @@ function App() {
 ['Controles validados', (project.controls || []).filter(
   c => c.status === 'Validado'
 ).length],
-['Hitos registrados', milestones.length]
+['Hitos registrados', milestones.length],
+['Pruebas aprobadas', (project.tests || []).filter(
+  t => t.status === 'Aprobada'
+).length],
+['Pruebas fallidas', (project.tests || []).filter(
+  t => t.status === 'Fallida'
+).length],
+['Riesgos residuales abiertos', (project.risks || []).filter(
+  r => r.status === 'Abierto'
+).length],
+['Evidencias registradas', [
+  ...(project.implementation || []),
+  ...(project.tests || [])
+].filter(r => r.evidence).length]
               ].map(([label, value]) => (
                 <article className="stat" key={label}>
                   <span>{label}</span>
@@ -288,7 +319,21 @@ function App() {
   />
 )}
 
-{!['Resumen', 'Planificación', 'Problemática', 'Análisis Cloud', 'Controles NIST'].includes(active) && (
+{active === 'Implementación' && (
+  <Implementation
+    project={project}
+    setProject={setProject}
+  />
+)}
+
+{active === 'Validación' && (
+  <Validation
+    project={project}
+    setProject={setProject}
+  />
+)}
+
+{active === 'Documento PDF' && (
           <section className="panel empty">
             <FileText size={42} />
             <h2>{active}</h2>

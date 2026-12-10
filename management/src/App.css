@@ -423,3 +423,68 @@ textarea:focus-visible {
 textarea::placeholder {
   color: #64748b;
 }
+
+/* Registros tecnicos y evidencias */
+
+.record-item {
+  padding: 20px 0;
+  border-bottom: 1px solid #334155;
+}
+
+.record-item:last-child {
+  border-bottom: none;
+}
+
+.record-item .module-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.record-status {
+  font-size: 12px;
+  color: #93c5fd;
+  background: #1d3558;
+  padding: 7px 10px;
+  border-radius: 6px;
+}
+
+.record-detail {
+  padding: 10px 0;
+}
+
+.record-detail strong {
+  color: #cbd5e1;
+  font-size: 13px;
+}
+
+.record-detail p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 8px 0;
+}
+
+details summary {
+  cursor: pointer;
+  color: #93c5fd;
+  font-size: 13px;
+  padding: 8px 0;
+}
+
+.evidence-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 600px;
+  object-fit: contain;
+  border: 1px solid #475569;
+  border-radius: 6px;
+  margin-top: 12px;
+}
+
+input[type="file"] {
+  width: 100%;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
