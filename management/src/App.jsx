@@ -16,6 +16,7 @@ import CloudAnalysis from './modules/CloudAnalysis'
 import NistControls from './modules/NistControls'
 import Implementation from './modules/Implementation'
 import Validation from './modules/Validation'
+import DocumentTools from './modules/DocumentTools'
 import './App.css'
 
 const modules = [
@@ -43,6 +44,13 @@ tests: [],
 findings: [],
 risks: [],
 evaluation: {},
+metadata: {
+  student: 'Dilan',
+  teacher: 'Daniel Ruz Moreno',
+  campus: 'INACAP La Serena',
+  website: '',
+  repository: 'https://github.com/Nabhid-ryougi/p2c1-07'
+},
   tasks: [
     {
       id: 'T01',
@@ -334,12 +342,11 @@ function App() {
 )}
 
 {active === 'Documento PDF' && (
-          <section className="panel empty">
-            <FileText size={42} />
-            <h2>{active}</h2>
-            <p>Módulo pendiente de implementación.</p>
-          </section>
-        )}
+  <DocumentTools
+    project={project}
+    setProject={setProject}
+  />
+)}
       </main>
     </div>
   )

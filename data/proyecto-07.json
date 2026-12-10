@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "listNumber": "07",
+  "projectName": "p2c1-07",
+  "milestones": [
+    {
+      "id": "54b3f471-b74a-43f0-8f79-f494fdd7124a",
+      "title": "H01 - Preparación",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "876386c4-c8ca-4c35-9450-95e6a0d02eaa",
+      "title": "H02 - Sistema de gestión",
+      "date": "2026-12-09"
+    },
+    {
+      "id": "540b8d14-3117-42e1-99a9-480fec22a745",
+      "title": "H03 - Aplicación del caso",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "1cdd84c0-f2ca-4f17-93ec-26b6ccc43f40",
+      "title": "H04 - Infraestructura AWS",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "030677d5-f2f0-4cb6-826d-2cd12c2e08f4",
+      "title": "H05 - Seguridad",
+      "date": "2026-12-11"
+    },
+    {
+      "id": "69da32f3-9df0-4f4a-bf6c-8fb2489c44f1",
+      "title": "H06 - Validación y entrega",
+      "date": "2026-12-11"
+    }
+  ],
+  "problem": {
+    "title": "SecureInventory - Inventario de equipos informáticos",
+    "context": "Una organización necesita centralizar el registro de sus equipos informáticos. Actualmente utiliza registros manuales y archivos dispersos, lo que dificulta la trazabilidad, actualización y protección de la información.",
+    "actors": "Administración: gestiona la infraestructura y los accesos.\nDesarrollo: mantiene la aplicación y su integración con la base de datos.\nAuditoría: verifica los controles de seguridad.\nUsuarios: registran y consultan equipos informáticos.",
+    "processes": "Registro de equipos, clasificación, consulta de inventario, administración de información, respaldo y recuperación de datos.",
+    "needs": "Centralizar información, prevenir accesos no autorizados, garantizar la integridad de los registros, mantener disponibilidad y recuperar información ante incidentes.",
+    "features": "1. Aplicación web con formulario de registro.\n2. Base de datos relacional privada.\n3. Segmentación de redes públicas y privadas.\n4. Accesos administrativos protegidos.\n5. Auditoría, cifrado y respaldos automatizados.",
+    "dependencies": "AWS Academy, instancias EC2, Ubuntu Server, PostgreSQL, Node.js, React, GitHub, Cloudflare Pages y conectividad a Internet.",
+    "limitations": "Restricciones de AWS Academy para administrar IAM, CloudTrail y cifrado EBS. Presupuesto académico limitado. Arquitectura de dos instancias sin redundancia completa. Los controles compensatorios se aplicarán a nivel de sistema operativo.",
+    "objective": "Diseñar e implementar una aplicación de inventario segura en AWS, utilizando segmentación de redes, mínimo privilegio, autenticación robusta, auditoría y mecanismos de respaldo.",
+    "requirements": [
+      {
+        "code": "RF-01",
+        "category": "Funcional",
+        "description": "Registrar equipos informáticos mediante un formulario web."
+      },
+      {
+        "code": "RF-02",
+        "category": "Funcional",
+        "description": "Consultar los equipos almacenados en la base de datos."
+      },
+      {
+        "code": "RF-03",
+        "category": "Funcional",
+        "description": "Clasificar equipos mediante categorías relacionadas."
+      },
+      {
+        "code": "RF-04",
+        "category": "Funcional",
+        "description": "Registrar número de serie, nombre, ubicación y estado de cada equipo."
+      },
+      {
+        "code": "RF-05",
+        "category": "Funcional",
+        "description": "Validar los datos obligatorios antes de almacenarlos."
+      },
+      {
+        "code": "RF-06",
+        "category": "Funcional",
+        "description": "Mantener los registros de forma persistente en PostgreSQL."
+      },
+      {
+        "code": "RNF-01",
+        "category": "Seguridad",
+        "description": "Mantener la base de datos en una subred privada sin acceso directo desde Internet."
+      },
+      {
+        "code": "RNF-02",
+        "category": "Seguridad",
+        "description": "Aplicar mínimo privilegio a usuarios, grupos y servicios."
+      },
+      {
+        "code": "RNF-03",
+        "category": "Seguridad",
+        "description": "Utilizar llaves ED25519 para la autenticación SSH."
+      },
+      {
+        "code": "RNF-04",
+        "category": "Seguridad",
+        "description": "Exigir autenticación multifactor TOTP a administradores."
+      },
+      {
+        "code": "RNF-05",
+        "category": "Seguridad",
+        "description": "Cifrar los respaldos mediante un volumen LUKS."
+      },
+      {
+        "code": "RNF-06",
+        "category": "Seguridad",
+        "description": "Registrar eventos administrativos y cambios críticos mediante auditd."
+      },
+      {
+        "code": "RNF-07",
+        "category": "Disponibilidad",
+        "description": "Generar respaldos diarios automatizados y comprobar su restauración."
+      },
+      {
+        "code": "RNF-08",
+        "category": "Seguridad",
+        "description": "Aplicar Security Groups y firewall de host en ambas instancias."
+      },
+      {
+        "code": "RNF-09",
+        "category": "Rendimiento",
+        "description": "Responder a consultas normales del inventario en menos de tres segundos durante las pruebas."
+      },
+      {
+        "code": "RNF-10",
+        "category": "Seguridad",
+        "description": "Mantener las credenciales fuera del código público y utilizar un usuario exclusivo para la aplicación."
+      },
+      {
+        "code": "RNF-11",
+        "category": "Disponibilidad",
+        "description": "Mantener snapshots de los volúmenes de ambas instancias."
+      }
+    ]
+  },
+  "cloud": {
+    "providers": [
+      {
+        "name": "Amazon Web Services",
+        "compute": "Amazon EC2",
+        "network": "Amazon VPC, Internet Gateway y Security Groups",
+        "database": "PostgreSQL instalado en EC2 privada",
+        "security": "Security Groups, IAM, CloudTrail y controles a nivel de sistema operativo.",
+        "availability": "Availability Zones, snapshots y respaldos automatizados.",
+        "storage": "Amazon EBS",
+        "region": "us-east-1",
+        "configuration": "2 instancias t3.micro Linux, 730 horas mensuales, almacenamiento EBS, volumen de respaldo, snapshots y una IPv4 publica.",
+        "cost": "",
+        "source": "https://calculator.aws/",
+        "estimateDate": "",
+        "benefits": "Compatibilidad con AWS Academy, segmentacion de redes y cumplimiento de la arquitectura exigida.",
+        "limitations": "Restricciones academicas para IAM, CloudTrail y cifrado EBS.",
+        "risks": "Configuraciones incorrectas, costos por recursos activos y dependencia del proveedor.",
+        "id": "AWS"
+      },
+      {
+        "name": "Microsoft Azure",
+        "compute": "Azure Virtual Machines",
+        "network": "Azure Virtual Network y Network Security Groups",
+        "database": "PostgreSQL instalado en una maquina virtual privada",
+        "security": "Microsoft Entra ID, RBAC, NSG y controles del sistema operativo.",
+        "availability": "Availability Zones, Azure Backup y snapshots.",
+        "storage": "Azure Managed Disks",
+        "region": "East US",
+        "configuration": "2 maquinas virtuales Linux B1ms, 730 horas mensuales, discos administrados, respaldos y una IP publica.",
+        "cost": "",
+        "source": "https://azure.microsoft.com/en-us/pricing/calculator/",
+        "estimateDate": "",
+        "benefits": "Integracion con herramientas Microsoft, gestion de identidades y redes segmentadas.",
+        "limitations": "Requiere una suscripcion y adaptacion de la arquitectura solicitada.",
+        "risks": "Costos variables, configuracion incorrecta de permisos y dependencia del proveedor.",
+        "id": "AZURE"
+      },
+      {
+        "name": "Google Cloud Platform",
+        "compute": "Compute Engine",
+        "network": "Virtual Private Cloud y VPC Firewall Rules",
+        "database": "PostgreSQL instalado en una maquina virtual privada",
+        "security": "Cloud IAM, reglas de firewall, Cloud Audit Logs y controles del sistema operativo.",
+        "availability": "Zonas, snapshots y mecanismos de respaldo.",
+        "storage": "Persistent Disk",
+        "region": "us-east1",
+        "configuration": "2 maquinas virtuales Linux e2-micro, 730 horas mensuales, discos persistentes, respaldos y una IP publica.",
+        "cost": "",
+        "source": "https://cloud.google.com/products/calculator",
+        "estimateDate": "",
+        "benefits": "Servicios de infraestructura escalables y administracion flexible de redes.",
+        "limitations": "Requiere una cuenta independiente y adaptacion del proyecto.",
+        "risks": "Costos de transferencia, errores de configuracion y dependencia del proveedor.",
+        "id": "GCP"
+      }
+    ],
+    "selected": "AWS",
+    "justification": "Se selecciona AWS porque corresponde al entorno academico exigido y permite implementar dos instancias EC2 en subredes independientes. La arquitectura responde a RF-01 hasta RF-06 y permite aplicar los controles definidos en RNF-01 hasta RNF-11. Las restricciones de AWS Academy se compensaran mediante controles a nivel de sistema operativo. La seleccion prioriza el cumplimiento tecnico, la seguridad y la viabilidad academica, sin afirmar que AWS sea necesariamente el proveedor mas economico.",
+    "governance": "La solucion considera minimo privilegio, control de accesos, monitoreo, continuidad operativa, respaldo y responsabilidad sobre los recursos.",
+    "assumptions": "Comparacion de infraestructura Linux bajo demanda durante 730 horas al mes, sin descuentos academicos ni compromisos de permanencia. Los costos deben incluir computacion, almacenamiento, respaldos, direccion IP publica y transferencia estimada. Las configuraciones son aproximadas y deben verificarse en las calculadoras oficiales."
+  },
+  "controls": [
+    {
+      "code": "AC-2",
+      "name": "Gestión de cuentas",
+      "layer": "Identidad",
+      "component": "web-07 y bd-07",
+      "risk": "Cuentas no autorizadas",
+      "implementation": "Crear y administrar usuarios y grupos funcionales.",
+      "requirements": [
+        "RNF-02"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AC-3",
+      "name": "Control de acceso",
+      "layer": "Aplicación",
+      "component": "PostgreSQL y sistema operativo",
+      "risk": "Acceso no autorizado a datos",
+      "implementation": "Restringir permisos de archivos y privilegios SQL.",
+      "requirements": [
+        "RNF-02",
+        "RNF-10"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AC-5",
+      "name": "Separación de funciones",
+      "layer": "Identidad",
+      "component": "Usuarios y grupos Ubuntu",
+      "risk": "Concentración excesiva de privilegios",
+      "implementation": "Separar funciones de administración, desarrollo y auditoría.",
+      "requirements": [
+        "RNF-02"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AC-6",
+      "name": "Mínimo privilegio",
+      "layer": "Identidad",
+      "component": "Sudoers y permisos",
+      "risk": "Escalamiento de privilegios",
+      "implementation": "Asignar exclusivamente los permisos necesarios por rol.",
+      "requirements": [
+        "RNF-02",
+        "RNF-10"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AC-17",
+      "name": "Acceso remoto",
+      "layer": "Red",
+      "component": "SSH y bastión web-07",
+      "risk": "Acceso remoto no autorizado",
+      "implementation": "Restringir SSH a orígenes y grupos autorizados.",
+      "requirements": [
+        "RNF-03",
+        "RNF-08"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "IA-2",
+      "name": "Identificación y autenticación",
+      "layer": "Identidad",
+      "component": "Usuarios Linux",
+      "risk": "Suplantación de identidad",
+      "implementation": "Utilizar cuentas individuales y autenticación segura.",
+      "requirements": [
+        "RNF-02",
+        "RNF-03"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "IA-2(1)",
+      "name": "MFA para cuentas privilegiadas",
+      "layer": "Identidad",
+      "component": "SSH administrativo",
+      "risk": "Compromiso de credenciales administrativas",
+      "implementation": "Exigir llave SSH y código TOTP al administrador.",
+      "requirements": [
+        "RNF-04"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "IA-5",
+      "name": "Gestión de autenticadores",
+      "layer": "Identidad",
+      "component": "Llaves SSH y credenciales",
+      "risk": "Exposición de secretos",
+      "implementation": "Utilizar llaves ED25519 y proteger credenciales.",
+      "requirements": [
+        "RNF-03",
+        "RNF-10"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "SC-7",
+      "name": "Protección de límites de red",
+      "layer": "Red",
+      "component": "VPC-07 y Security Groups",
+      "risk": "Exposición de servicios privados",
+      "implementation": "Segmentar subredes y restringir el puerto 5432 al servidor web.",
+      "requirements": [
+        "RNF-01",
+        "RNF-08"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "SC-8",
+      "name": "Protección de datos en tránsito",
+      "layer": "Red",
+      "component": "HTTPS y SSH",
+      "risk": "Interceptación de comunicaciones",
+      "implementation": "Implementar conexiones cifradas y evaluar TLS interno.",
+      "requirements": [
+        "RNF-03",
+        "RNF-10"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "SC-28",
+      "name": "Protección de datos en reposo",
+      "layer": "Aplicación",
+      "component": "Volumen LUKS",
+      "risk": "Lectura no autorizada de respaldos",
+      "implementation": "Cifrar el volumen de respaldos y verificar su protección.",
+      "requirements": [
+        "RNF-05"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AU-2",
+      "name": "Registro de eventos",
+      "layer": "Identidad",
+      "component": "Auditd y SSH",
+      "risk": "Actividades sin trazabilidad",
+      "implementation": "Definir eventos administrativos y accesos que deben registrarse.",
+      "requirements": [
+        "RNF-06"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AU-3",
+      "name": "Contenido de auditoría",
+      "layer": "Identidad",
+      "component": "Registros de auditd",
+      "risk": "Información insuficiente para investigar eventos",
+      "implementation": "Verificar fecha, identidad, acción y resultado de los eventos.",
+      "requirements": [
+        "RNF-06"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AU-6",
+      "name": "Revisión de auditoría",
+      "layer": "Identidad",
+      "component": "Registros del sistema",
+      "risk": "Incidentes no detectados",
+      "implementation": "Revisar eventos y documentar hallazgos.",
+      "requirements": [
+        "RNF-06"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "AU-12",
+      "name": "Generación de auditoría",
+      "layer": "Identidad",
+      "component": "Servicio auditd",
+      "risk": "Ausencia de evidencias administrativas",
+      "implementation": "Configurar reglas de auditoría en ambas instancias.",
+      "requirements": [
+        "RNF-06"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "CM-6",
+      "name": "Configuración segura",
+      "layer": "Proveedor",
+      "component": "Instancias EC2 y Ubuntu",
+      "risk": "Configuraciones inseguras",
+      "implementation": "Definir y verificar configuraciones de endurecimiento.",
+      "requirements": [
+        "RNF-02",
+        "RNF-03",
+        "RNF-08"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "CM-7",
+      "name": "Funcionalidad mínima",
+      "layer": "Red",
+      "component": "Servicios y puertos",
+      "risk": "Superficie de ataque innecesaria",
+      "implementation": "Mantener habilitados únicamente los servicios requeridos.",
+      "requirements": [
+        "RNF-08"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "CP-9",
+      "name": "Respaldo del sistema",
+      "layer": "Proveedor",
+      "component": "Cron, PostgreSQL y EBS",
+      "risk": "Pérdida de información",
+      "implementation": "Realizar respaldos diarios y snapshots.",
+      "requirements": [
+        "RNF-07",
+        "RNF-11"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "CP-10",
+      "name": "Recuperación del sistema",
+      "layer": "Aplicación",
+      "component": "Restauración PostgreSQL",
+      "risk": "Imposibilidad de recuperar información",
+      "implementation": "Ejecutar y documentar una restauración del respaldo.",
+      "requirements": [
+        "RNF-07"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "SI-10",
+      "name": "Validación de entradas",
+      "layer": "Aplicación",
+      "component": "Formulario y API",
+      "risk": "Datos inválidos e inyección SQL",
+      "implementation": "Validar entradas y utilizar consultas parametrizadas.",
+      "requirements": [
+        "RF-04",
+        "RF-05"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "CA-2",
+      "name": "Evaluación de controles",
+      "layer": "Proveedor",
+      "component": "Infraestructura y aplicación",
+      "risk": "Controles de seguridad no verificados",
+      "implementation": "Ejecutar las pruebas obligatorias y registrar resultados.",
+      "requirements": [
+        "RNF-01",
+        "RNF-02",
+        "RNF-04",
+        "RNF-06"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    },
+    {
+      "code": "RA-3",
+      "name": "Evaluación de riesgos",
+      "layer": "Proveedor",
+      "component": "Arquitectura completa",
+      "risk": "Riesgos técnicos no identificados",
+      "implementation": "Evaluar riesgos, impacto, controles y medidas de mejora.",
+      "requirements": [
+        "RNF-01",
+        "RNF-07",
+        "RNF-08"
+      ],
+      "status": "Pendiente",
+      "evidence": ""
+    }
+  ],
+  "architecture": {
+    "vpc": "VPC-07 | 10.7.0.0/16",
+    "publicSubnet": "10.7.1.0/24",
+    "privateSubnet": "10.7.2.0/24",
+    "gateway": "IGW-07",
+    "webServer": "web-07 | Ubuntu Server",
+    "dbServer": "bd-07 | Ubuntu Server | PostgreSQL",
+    "webSecurityGroup": "sg-web-07: HTTP 80 y HTTPS 443 desde Internet. SSH 22 desde la IP de administración.",
+    "dbSecurityGroup": "sg-bd-07: PostgreSQL 5432 y SSH 22 exclusivamente desde sg-web-07.",
+    "region": "Pendiente de confirmar",
+    "availabilityZone": "Pendiente de confirmar",
+    "publicRoute": "10.7.0.0/16 local; 0.0.0.0/0 hacia IGW-07.",
+    "privateRoute": "10.7.0.0/16 local, sin ruta hacia Internet.",
+    "availabilityReason": "Se propone una arquitectura de dos servidores. La zona se seleccionará considerando disponibilidad de recursos y restricciones de AWS Academy. No existe redundancia completa.",
+    "backup": "Respaldo diario de PostgreSQL mediante cron, almacenado en un volumen LUKS montado en /respaldos. Se realizará una restauración de prueba.",
+    "snapshots": "Generar snapshots de los volúmenes de ambas instancias y registrar sus identificadores y fechas."
+  },
+  "implementation": [],
+  "tests": [
+    {
+      "id": "P1",
+      "code": "P1",
+      "title": "Acceso a la aplicación desde Internet",
+      "objective": "Acceso a la aplicación desde Internet",
+      "expected": "La aplicación permite insertar y listar registros.",
+      "control": "SI-10",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P2",
+      "code": "P2",
+      "title": "Escaneo externo de la base de datos",
+      "objective": "Escaneo externo de la base de datos",
+      "expected": "Sin acceso externo y sin IP pública.",
+      "control": "SC-7",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P3",
+      "code": "P3",
+      "title": "Conexión web hacia base de datos",
+      "objective": "Conexión web hacia base de datos",
+      "expected": "Conexión exitosa desde web-07 mediante usuario exclusivo.",
+      "control": "AC-3",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P4",
+      "code": "P4",
+      "title": "Salida a Internet desde bd-07",
+      "objective": "Salida a Internet desde bd-07",
+      "expected": "La conexión hacia Internet falla.",
+      "control": "SC-7",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P5",
+      "code": "P5",
+      "title": "SSH mediante contraseña o root",
+      "objective": "SSH mediante contraseña o root",
+      "expected": "Acceso rechazado.",
+      "control": "AC-17",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P6",
+      "code": "P6",
+      "title": "SSH administrativo sin TOTP",
+      "objective": "SSH administrativo sin TOTP",
+      "expected": "Acceso rechazado sin segundo factor.",
+      "control": "IA-2(1)",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P7",
+      "code": "P7",
+      "title": "Comando no autorizado en sudoers",
+      "objective": "Comando no autorizado en sudoers",
+      "expected": "Comando denegado y registrado en auditd.",
+      "control": "AC-6",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    },
+    {
+      "id": "P8",
+      "code": "P8",
+      "title": "Lectura del volumen LUKS cerrado",
+      "objective": "Lectura del volumen LUKS cerrado",
+      "expected": "Información cifrada e ilegible.",
+      "control": "SC-28",
+      "status": "Pendiente",
+      "command": "",
+      "obtained": "",
+      "date": "",
+      "evidence": ""
+    }
+  ],
+  "findings": [],
+  "risks": [],
+  "evaluation": {},
+  "metadata": {
+    "student": "Dilan Cortes",
+    "teacher": "Daniel Ruz Moreno",
+    "campus": "INACAP La Serena",
+    "website": "",
+    "repository": "https://github.com/Nabhid-ryougi/p2c1-07"
+  },
+  "tasks": [
+    {
+      "id": "T01",
+      "title": "Preparar entorno de desarrollo",
+      "role": "Desarrollo",
+      "status": "Completada"
+    },
+    {
+      "id": "T02",
+      "title": "Construir sistema de gestión",
+      "role": "Desarrollo",
+      "status": "En progreso"
+    },
+    {
+      "id": "T03",
+      "title": "Configurar infraestructura AWS",
+      "role": "Administración",
+      "status": "Pendiente"
+    },
+    {
+      "id": "T04",
+      "title": "Realizar pruebas de seguridad",
+      "role": "Auditoría",
+      "status": "Pendiente"
+    }
+  ]
+}
